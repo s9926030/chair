@@ -1,0 +1,258 @@
+<!DOCTYPE html><html lang="zh-Hant"><head>
+<meta charset="UTF-8">
+<title>椅子採購比較表</title>
+<style>
+  @page { size: 210mm 297mm; margin: 15mm 18mm; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  html { background-color: #ffffff; }
+  @media (prefers-color-scheme: dark) {
+    html { background-color: #1f1f1f; }
+  }
+  body {
+    padding: 24px 0;
+    margin: 0 auto;
+    max-width: 1160px !important;
+    border: none !important;
+    background: transparent !important;
+    font-family: 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans TC', sans-serif;
+    color: #1e293b;
+    font-size: 11pt;
+    line-height: 1.5;
+  }
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto 12px auto;
+    padding: 18mm 18mm 18mm 18mm;
+    background-color: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    position: relative;
+  }
+  @media screen and (max-width: 600px) {
+    body { padding: 16px 0; }
+    .page {
+      width: 100%;
+      margin: 0 auto 8px auto;
+      border: none;
+      padding: 12px 20px;
+    }
+  }
+  .page-content > * + * {
+    margin-top: 20px;
+  }
+  .page-content > :is(h1, h2, h3, h4) + * {
+    margin-top: 8px;
+  }
+  @media print {
+    *, *::before, *::after {
+      box-shadow: none !important;
+      text-shadow: none !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    body { padding: 0; background: none; }
+    .page {
+      width: 100%;
+      min-height: auto;
+      margin: 0;
+      padding: 0;
+      border: none;
+    }
+    tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+  }
+  [contenteditable]:focus { outline: none; }
+
+  /* Document Styles */
+  .doc-header {
+    border-bottom: 2px solid #1e3a5f;
+    padding-bottom: 10px;
+  }
+  .doc-header h1 {
+    margin: 0;
+    font-size: 20pt;
+    color: #1e3a5f;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .doc-subtitle {
+    margin: 4px 0 0 0;
+    font-size: 10pt;
+    color: #475569;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10.5pt;
+  }
+  thead {
+    background-color: #1e3a5f;
+    color: #ffffff;
+  }
+  th {
+    padding: 10px 12px;
+    font-weight: 600;
+    text-align: center;
+    border: 1px solid #1e3a5f;
+    white-space: nowrap;
+  }
+  td {
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    vertical-align: middle;
+  }
+  tbody tr:nth-child(even) {
+    background-color: #f8fafc;
+  }
+  .col-id {
+    width: 16%;
+    min-width: 72px;
+    text-align: center;
+    font-weight: 700;
+    color: #334155;
+    white-space: nowrap;
+  }
+  .col-img {
+    width: 38%;
+    text-align: center;
+  }
+  .col-img img {
+    width: 90mm;
+    height: auto;
+    display: inline-block;
+    border: 1px solid #e2e8f0;
+    background-color: #ffffff;
+  }
+  .col-price {
+    width: 22%;
+    text-align: right;
+    font-weight: 700;
+    font-size: 12pt;
+    color: #0f172a;
+    padding-right: 18px;
+    white-space: nowrap;
+  }
+  .col-note {
+    width: 28%;
+    text-align: left;
+    color: #334155;
+  }
+  .color-list {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #1e293b;
+  }
+  .color-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .color-item {
+    width: 24mm;
+    text-align: center;
+  }
+  .color-item img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+  }
+  .color-item span {
+    display: block;
+    font-size: 9.5pt;
+    color: #475569;
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+<div contenteditable="true">
+  <section class="page">
+    <div class="page-content">
+      <div class="doc-header">
+        <h1>椅子採購款式與價格比較表</h1>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" class="col-id">編號</th>
+            <th scope="col" class="col-img">椅子圖片</th>
+            <th scope="col" class="col-price" style="text-align: center; padding-right: 12px;">單價 (NT$)</th>
+            <th scope="col" class="col-note" style="text-align: center;">可選顏色</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-id">款式 1</td>
+            <td class="col-img"><img src="https://down-tw.img.susercontent.com/file/tw-11134207-7r98v-lxmcrhh1j7s665@resize_w450_nl.webp" alt="款式 1 椅子圖片"></td>
+            <td class="col-price">$ 798</td>
+            <td class="col-note">
+              <div class="color-grid">
+                <div class="color-item"><img src="https://down-tw.img.susercontent.com/file/tw-11134207-7r98v-lxmcvqmjdgz41c@resize_w450_nl.webp" alt="款式1 灰"><span>灰</span></div>
+                <div class="color-item"><img src="https://down-tw.img.susercontent.com/file/tw-11134207-7r98p-lxmcvryareaudf@resize_w450_nl.webp" alt="款式1 棕"><span>棕</span></div>
+                <div class="color-item"><img src="https://down-tw.img.susercontent.com/file/tw-11134207-7r98x-lxmcvti160q829@resize_w450_nl.webp" alt="款式1 米白"><span>米白</span></div>
+                <div class="color-item"><img src="https://down-tw.img.susercontent.com/file/tw-11134207-7r98z-lxmcvvq7woiu5c@resize_w450_nl.webp" alt="款式1 紅棕"><span>紅棕</span></div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="col-id">款式 2</td>
+            <td class="col-img"><img src="https://down-tw.img.susercontent.com/file/tw-11134207-81ztk-meh36bax569z8d.webp" alt="款式 2 椅子圖片"></td>
+            <td class="col-price">$ 1,059</td>
+            <td class="col-note">
+              <div class="color-grid">
+                <div class="color-item"><img src="https://down-tw.img.susercontent.com/file/tw-11134207-81zti-mfs48dlufb4b50@resize_w450_nl.webp" alt="款式2 橙灰"><span>橙灰</span></div>
+                <div class="color-item"><img src="https://down-tw.img.susercontent.com/file/tw-11134207-81ztn-mfs48hx69wr3c5@resize_w450_nl" alt="款式2 米白灰"><span>米白灰</span></div>
+                <div class="color-item"><img src="https://down-tw.img.susercontent.com/file/tw-11134207-81ztq-mfs48lvgvz7xbc@resize_w450_nl.webp" alt="款式2 深淺灰"><span>深淺灰</span></div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="col-id">款式 3</td>
+            <td class="col-img"><img src="https://down-tw.img.susercontent.com/file/tw-11134201-7r98z-lrzr6x903rknf5.webp" alt="款式 3 椅子圖片"></td>
+            <td class="col-price">$ 2,153</td>
+            <td class="col-note">
+              <div class="color-grid">
+                <div class="color-item"><img src="https://down-tw.img.susercontent.com/file/tw-11134201-7r992-lrzr6iwn3e95f9@resize_w450_nl.webp" alt="款式3 灰皮"><span>灰皮</span></div>
+                <div class="color-item"><img src="https://down-tw.img.susercontent.com/file/tw-11134201-7r98u-lrzr6l0o04xeed@resize_w450_nl.webp" alt="款式3 淺灰皮"><span>淺灰皮</span></div>
+                <div class="color-item"><img src="https://down-tw.img.susercontent.com/file/tw-11134201-7r98r-lrzr6lqqxzf531@resize_w450_nl.webp" alt="款式3 孔藍皮"><span>孔藍皮</span></div>
+                <div class="color-item"><img src="https://down-tw.img.susercontent.com/file/tw-11134201-7r990-lrzr6mhxu6l3c9@resize_w450_nl.webp" alt="款式3 橙皮"><span>橙皮</span></div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td class="col-id">款式 4</td>
+            <td class="col-img"><img src="https://i.ibb.co/S7xmzd4h/2500.jpg" alt="款式 4 椅子圖片"></td>
+            <td class="col-price">$ 2,500</td>
+            <td class="col-note"></td>
+          </tr>
+          <tr>
+            <td class="col-id">款式 5</td>
+            <td class="col-img"><img src="https://i.ibb.co/TBsWyWJ3/2800.jpg" alt="款式 5 椅子圖片"></td>
+            <td class="col-price">$ 2,800</td>
+            <td class="col-note"></td>
+          </tr>
+          <tr>
+            <td class="col-id">款式 6</td>
+            <td class="col-img"><img src="https://i.ibb.co/ch2kTZVz/3500.jpg" alt="款式 6 椅子圖片"></td>
+            <td class="col-price">$ 3,500</td>
+            <td class="col-note"></td>
+          </tr>
+          <tr>
+            <td class="col-id">款式 7</td>
+            <td class="col-img"><img src="https://i.ibb.co/DfVXPkz6/3800.jpg" alt="款式 7 椅子圖片"></td>
+            <td class="col-price">$ 3,800</td>
+            <td class="col-note"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+</body></html>
