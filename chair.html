@@ -63,6 +63,9 @@
       break-inside: avoid;
       page-break-inside: avoid;
     }
+    .lightbox-overlay, .zoom-hint {
+      display: none !important;
+    }
   }
   [contenteditable]:focus { outline: none; }
 
@@ -70,6 +73,11 @@
   .doc-header {
     border-bottom: 2px solid #1e3a5f;
     padding-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .doc-header h1 {
     margin: 0;
@@ -78,10 +86,9 @@
     font-weight: 700;
     letter-spacing: 0.04em;
   }
-  .doc-subtitle {
-    margin: 4px 0 0 0;
-    font-size: 10pt;
-    color: #475569;
+  .zoom-hint {
+    font-size: 12pt;
+    color: #000000;
   }
 
   table {
@@ -141,11 +148,6 @@
     text-align: left;
     color: #334155;
   }
-  .color-list {
-    font-weight: 600;
-    margin-bottom: 8px;
-    color: #1e293b;
-  }
   .color-grid {
     display: flex;
     flex-wrap: wrap;
@@ -168,14 +170,81 @@
     color: #475569;
     margin-top: 2px;
   }
+
+  /* Click-to-zoom styles */
+  table img {
+    cursor: zoom-in;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  table img:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+  }
+
+  /* Lightbox Modal */
+  .lightbox-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.82);
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+  .lightbox-overlay.active {
+    display: flex;
+  }
+  .lightbox-img {
+    max-width: 90vw;
+    max-height: 82vh;
+    object-fit: contain;
+    background: #ffffff;
+    border-radius: 6px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    cursor: default;
+  }
+  .lightbox-caption {
+    margin-top: 12px;
+    color: #f8fafc;
+    font-size: 11.5pt;
+    font-weight: 500;
+    text-align: center;
+    background: rgba(30, 41, 59, 0.75);
+    padding: 6px 16px;
+    border-radius: 20px;
+  }
+  .lightbox-close {
+    position: fixed;
+    top: 18px;
+    right: 24px;
+    background: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lightbox-close:hover {
+    background: rgba(255, 255, 255, 0.32);
+  }
 </style>
 </head>
 <body>
-<div contenteditable="true">
+<div>
   <section class="page">
     <div class="page-content">
       <div class="doc-header">
         <h1>椅子採購款式與價格比較表</h1>
+        <span class="zoom-hint">點擊圖片可放大檢視</span>
       </div>
 
       <table>
@@ -183,7 +252,7 @@
           <tr>
             <th scope="col" class="col-id">編號</th>
             <th scope="col" class="col-img">椅子圖片</th>
-            <th scope="col" class="col-price" style="text-align: center; padding-right: 12px;">單價 (NT$)</th>
+            <th scope="col" class="col-price" style="text-align: center; padding-right: 12px; color:#ffffff">單價 (NT$)</th>
             <th scope="col" class="col-note" style="text-align: center;">可選顏色</th>
           </tr>
         </thead>
@@ -255,4 +324,56 @@
     </div>
   </section>
 </div>
+
+<!-- Lightbox 放大檢視視窗 -->
+<div class="lightbox-overlay" id="lightbox" aria-hidden="true">
+  <button type="button" class="lightbox-close" id="lightboxClose" aria-label="關閉放大檢視">&times;</button>
+  <img class="lightbox-img" id="lightboxImg" src="" alt="">
+  <div class="lightbox-caption" id="lightboxCaption"></div>
+</div>
+
+<script>
+  (function () {
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+    const lightboxClose = document.getElementById('lightboxClose');
+
+    function openLightbox(src, caption) {
+      lightboxImg.src = src;
+      lightboxImg.alt = caption || '放大圖片';
+      lightboxCaption.textContent = caption || '';
+      lightboxCaption.style.display = caption ? 'block' : 'none';
+      lightbox.classList.add('active');
+      lightbox.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove('active');
+      lightbox.setAttribute('aria-hidden', 'true');
+      lightboxImg.src = '';
+    }
+
+    document.querySelectorAll('table img').forEach(function (img) {
+      img.addEventListener('click', function (e) {
+        e.stopPropagation();
+        openLightbox(this.src, this.alt);
+      });
+    });
+
+    lightbox.addEventListener('click', function (e) {
+      if (e.target !== lightboxImg) {
+        closeLightbox();
+      }
+    });
+
+    lightboxClose.addEventListener('click', closeLightbox);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && lightbox.classList.contains('active')) {
+        closeLightbox();
+      }
+    });
+  })();
+</script>
 </body></html>
