@@ -11,7 +11,8 @@
       --text: #1f2937;
       --muted: #6b7280;
       --primary: #2563eb;
-      --primary-hover: #1d4ed8;
+      --building-a: #2563eb;
+      --building-b: #059669;
       --danger: #dc2626;
       --warning: #d97706;
       --info: #4b5563;
@@ -62,22 +63,6 @@
       margin-top: 4px;
     }
 
-    .btn-print {
-      background: #111827;
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      font-weight: 500;
-      transition: background 0.2s;
-    }
-
-    .btn-print:hover {
-      background: #374151;
-    }
-
     /* 統計卡片 */
     .summary-grid {
       display: grid;
@@ -109,35 +94,68 @@
     .stat-card.crack .value { color: var(--danger); }
     .stat-card.marble .value { color: var(--info); }
 
-    /* 篩選按鈕 */
-    .filters {
-      display: flex;
-      gap: 10px;
+    /* 篩選區容器 */
+    .filter-panel {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 16px 20px;
       margin-bottom: 20px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
+    .filter-label {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #111827;
+      min-width: 66px;
+    }
+
+    .filter-label.label-a { color: var(--building-a); }
+    .filter-label.label-b { color: var(--building-b); }
+
     .filter-btn {
-      padding: 8px 18px;
+      padding: 6px 14px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      background: var(--card);
+      background: #f9fafb;
       color: var(--text);
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       cursor: pointer;
       font-weight: 500;
       transition: all 0.2s;
     }
 
     .filter-btn:hover {
-      border-color: var(--primary);
-      color: var(--primary);
+      border-color: #9ca3af;
     }
 
-    .filter-btn.active {
-      background: var(--primary);
+    .filter-btn.active-all {
+      background: #111827;
+      border-color: #111827;
       color: #fff;
-      border-color: var(--primary);
+    }
+
+    .filter-btn.active-a {
+      background: var(--building-a);
+      border-color: var(--building-a);
+      color: #fff;
+    }
+
+    .filter-btn.active-b {
+      background: var(--building-b);
+      border-color: var(--building-b);
+      color: #fff;
     }
 
     /* 列表卡片 */
@@ -179,8 +197,8 @@
       color: #fff;
     }
 
-    .badge-A { background: #2563eb; }
-    .badge-B { background: #059669; }
+    .badge-A { background: var(--building-a); }
+    .badge-B { background: var(--building-b); }
 
     .floor-title {
       font-size: 1.2rem;
@@ -311,7 +329,7 @@
     /* 列印樣式 */
     @media print {
       body { background: #fff; padding: 0; }
-      .filters, .btn-print { display: none !important; }
+      .filter-panel { display: none !important; }
       .item-card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
       .stat-card { box-shadow: none; border: 1px solid #ccc; }
     }
@@ -322,7 +340,7 @@
     <header>
       <div>
         <h1>社區公設地板磁磚異常報告</h1>
-        <p> 巡檢範圍：A棟、B棟梯廳及公共走道</p>
+        <p>巡檢範圍：A棟、B棟梯廳及公共走道</p>
       </div>
     </header>
 
@@ -346,11 +364,18 @@
       </div>
     </div>
 
-    <!-- 棟別篩選 -->
-    <div class="filters">
-      <button class="filter-btn active" data-filter="all">全部顯示</button>
-      <button class="filter-btn" data-filter="A">A 棟</button>
-      <button class="filter-btn" data-filter="B">B 棟</button>
+    <!-- 篩選區 -->
+    <div class="filter-panel">
+      <div class="filter-row">
+        <span class="filter-label">總覽：</span>
+        <button class="filter-btn active-all" id="btn-all" onclick="selectFilter('all', 'all')">全部顯示</button>
+      </div>
+      <div class="filter-row" id="row-building-A">
+        <span class="filter-label label-a">A棟：</span>
+      </div>
+      <div class="filter-row" id="row-building-B">
+        <span class="filter-label label-b">B棟：</span>
+      </div>
     </div>
 
     <!-- 報告列表 -->
@@ -367,8 +392,7 @@
   <script>
     /**
      * 資料設定區：
-     * 上傳圖片取得網址後，請直接將網址貼到對應 images 的 url 欄位中。
-     * 例如：url: "https://i.imgur.com/xxxxxxx.jpg"
+     * 往後直接在此新增物件，A棟或B棟的樓層按鈕就會自動出現。
      */
     const tileData = [
       // ================= A棟 =================
@@ -382,6 +406,17 @@
         images: [
           { name: "A13", url: "https://i.ibb.co/8nKSBPTd/A13-2.jpg" },
           { name: "A13-2", url: "https://i.ibb.co/9934TkH7/A13.jpg" }
+        ]
+      },
+      {
+        building: "A",
+        floor: "12樓",
+        desc: "6片隆起",
+        bulge: 6,
+        crack: 0,
+        marble: 0,
+        images: [
+          { name: "A12", url: "https://i.ibb.co/ccR05kvf/A12.jpg" }
         ]
       },
       {
@@ -479,24 +514,74 @@
     ];
 
     const listEl = document.getElementById("report-list");
-    const filterBtns = document.querySelectorAll(".filter-btn");
+    let selectedBuilding = "all"; // "all" | "A" | "B"
+    let selectedFloor = "all";    // "all" | 樓層字串
 
-    function updateSummary(items) {
-      const totalItems = items.length;
-      const totalBulge = items.reduce((sum, i) => sum + i.bulge, 0);
-      const totalCrack = items.reduce((sum, i) => sum + i.crack, 0);
-      const totalMarble = items.reduce((sum, i) => sum + i.marble, 0);
+    function getFloorsByBuilding(building) {
+      const floors = tileData
+        .filter(item => item.building === building)
+        .map(item => item.floor);
 
-      document.getElementById("stat-total-items").textContent = totalItems;
-      document.getElementById("stat-bulge").textContent = totalBulge;
-      document.getElementById("stat-crack").textContent = totalCrack;
-      document.getElementById("stat-marble").textContent = totalMarble;
+      return [...new Set(floors)].sort((a, b) => {
+        const numA = parseInt(a, 10) || 0;
+        const numB = parseInt(b, 10) || 0;
+        return numB - numA;
+      });
     }
 
-    function renderList(filter = "all") {
-      const filtered = filter === "all"
-        ? tileData
-        : tileData.filter(item => item.building === filter);
+    function renderFilterButtons() {
+      const btnAll = document.getElementById("btn-all");
+      btnAll.className = `filter-btn ${selectedBuilding === "all" ? "active-all" : ""}`;
+
+      ["A", "B"].forEach(building => {
+        const row = document.getElementById(`row-building-${building}`);
+        const labelText = building === "A" ? "A棟：" : "B棟：";
+        const labelClass = building === "A" ? "label-a" : "label-b";
+        const activeClass = building === "A" ? "active-a" : "active-b";
+
+        row.innerHTML = `<span class="filter-label ${labelClass}">${labelText}</span>`;
+
+        // 該棟「全部」按鈕
+        const allBuildingBtn = document.createElement("button");
+        const isBuildingAllActive = selectedBuilding === building && selectedFloor === "all";
+        allBuildingBtn.className = `filter-btn ${isBuildingAllActive ? activeClass : ""}`;
+        allBuildingBtn.textContent = "全部";
+        allBuildingBtn.onclick = () => selectFilter(building, "all");
+        row.appendChild(allBuildingBtn);
+
+        // 該棟各樓層按鈕
+        getFloorsByBuilding(building).forEach(floor => {
+          const btn = document.createElement("button");
+          const isActive = selectedBuilding === building && selectedFloor === floor;
+          btn.className = `filter-btn ${isActive ? activeClass : ""}`;
+          btn.textContent = floor;
+          btn.onclick = () => selectFilter(building, floor);
+          row.appendChild(btn);
+        });
+      });
+    }
+
+    function selectFilter(building, floor) {
+      selectedBuilding = building;
+      selectedFloor = floor;
+      renderFilterButtons();
+      renderList();
+    }
+
+    function updateSummary(items) {
+      document.getElementById("stat-total-items").textContent = items.length;
+      document.getElementById("stat-bulge").textContent = items.reduce((sum, i) => sum + i.bulge, 0);
+      document.getElementById("stat-crack").textContent = items.reduce((sum, i) => sum + i.crack, 0);
+      document.getElementById("stat-marble").textContent = items.reduce((sum, i) => sum + i.marble, 0);
+    }
+
+    function renderList() {
+      const filtered = tileData.filter(item => {
+        if (selectedBuilding === "all") return true;
+        if (item.building !== selectedBuilding) return false;
+        if (selectedFloor === "all") return true;
+        return item.floor === selectedFloor;
+      });
 
       updateSummary(filtered);
       listEl.innerHTML = "";
@@ -505,14 +590,12 @@
         const card = document.createElement("div");
         card.className = "item-card";
 
-        // 標籤生成
         let tagsHtml = "";
         if (item.bulge > 0) tagsHtml += `<span class="tag tag-bulge">隆起 ${item.bulge} 片</span>`;
         if (item.crack > 0) tagsHtml += `<span class="tag tag-crack">裂縫 ${item.crack} 片</span>`;
         if (item.marble > 0) tagsHtml += `<span class="tag tag-marble">大理石 ${item.marble} 片</span>`;
 
-        // 圖片區生成
-        let imagesHtml = item.images.map(img => {
+        const imagesHtml = item.images.map(img => {
           if (img.url && img.url.trim() !== "") {
             return `
               <div class="img-box">
@@ -522,18 +605,17 @@
                 <div class="img-caption">圖檔編號：${img.name}</div>
               </div>
             `;
-          } else {
-            return `
-              <div class="img-box">
-                <div class="img-wrapper" style="cursor: default;">
-                  <div class="img-placeholder">
-                    尚無圖片<br>（請於程式填入 ${img.name} 網址）
-                  </div>
-                </div>
-                <div class="img-caption">圖檔編號：${img.name}</div>
-              </div>
-            `;
           }
+          return `
+            <div class="img-box">
+              <div class="img-wrapper" style="cursor: default;">
+                <div class="img-placeholder">
+                  尚無圖片<br>（請於程式填入 ${img.name} 網址）
+                </div>
+              </div>
+              <div class="img-caption">圖檔編號：${img.name}</div>
+            </div>
+          `;
         }).join("");
 
         card.innerHTML = `
@@ -551,16 +633,6 @@
       });
     }
 
-    // 篩選按鈕事件
-    filterBtns.forEach(btn => {
-      btn.addEventListener("click", () => {
-        filterBtns.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        renderList(btn.dataset.filter);
-      });
-    });
-
-    // 燈箱功能
     function openLightbox(url, caption) {
       document.getElementById("lightbox-img").src = url;
       document.getElementById("lightbox-caption").textContent = caption;
@@ -572,13 +644,13 @@
       document.getElementById("lightbox-img").src = "";
     }
 
-    // 按 ESC 關閉燈箱
     document.addEventListener("keydown", e => {
       if (e.key === "Escape") closeLightbox();
     });
 
-    // 初始化渲染
-    renderList("all");
+    renderFilterButtons();
+    renderList();
   </script>
 </body>
 </html>
+```[cite: 11]
