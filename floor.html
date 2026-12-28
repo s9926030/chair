@@ -46,10 +46,13 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
       border: 1px solid var(--border);
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .header-content {
+      width: 100%;
     }
 
     header h1 {
@@ -57,10 +60,25 @@
       color: #111827;
     }
 
-    header p {
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 20px;
+      margin-top: 8px;
+    }
+
+    .meta-row p {
+      margin: 0;
       color: var(--muted);
       font-size: 0.95rem;
-      margin-top: 4px;
+      white-space: nowrap;
+    }
+
+    .meta-row p:not(:last-child)::after {
+      content: "｜";
+      margin-left: 20px;
+      color: var(--border);
     }
 
     /* 統計卡片 */
@@ -333,14 +351,22 @@
       .item-card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
       .stat-card { box-shadow: none; border: 1px solid #ccc; }
     }
+    .bg-notice{
+      font-size: 24px;
+      font-weight: bold;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <div>
+      <div class="header-content">
         <h1>社區公設地板磁磚異常報告</h1>
-        <p>巡檢範圍：A棟、B棟梯廳及公共走道</p>
+        <div class="meta-row">
+          <p>巡檢範圍：A棟、B棟梯廳及公共走道</p>
+          <p>巡檢日期：2026/12/27</p>
+          <p>巡檢人員：杜雅妃 經理</p>
+        </div>
       </div>
     </header>
 
@@ -376,6 +402,7 @@
       <div class="filter-row" id="row-building-B">
         <span class="filter-label label-b">B棟：</span>
       </div>
+      <p class="bg-notice">如有未巡檢到的地方請隨時向櫃台反應</p>
     </div>
 
     <!-- 報告列表 -->
@@ -541,7 +568,6 @@
 
         row.innerHTML = `<span class="filter-label ${labelClass}">${labelText}</span>`;
 
-        // 該棟「全部」按鈕
         const allBuildingBtn = document.createElement("button");
         const isBuildingAllActive = selectedBuilding === building && selectedFloor === "all";
         allBuildingBtn.className = `filter-btn ${isBuildingAllActive ? activeClass : ""}`;
@@ -549,7 +575,6 @@
         allBuildingBtn.onclick = () => selectFilter(building, "all");
         row.appendChild(allBuildingBtn);
 
-        // 該棟各樓層按鈕
         getFloorsByBuilding(building).forEach(floor => {
           const btn = document.createElement("button");
           const isActive = selectedBuilding === building && selectedFloor === floor;
