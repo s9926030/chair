@@ -41,7 +41,9 @@
     header {
       background: var(--card);
       border-radius: 12px;
-      padding: 16px 24px 12px;
+      padding: 24px;
+      padding-top: 16px;
+      padding-bottom: 12px;
       margin-bottom: 12px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
       border: 1px solid var(--border);
@@ -251,7 +253,7 @@
       color: #374151;
     }
 
-    /* 圖片區與載入骨架 */
+    /* 圖片區 */
     .image-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -271,73 +273,18 @@
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
-      background: linear-gradient(90deg, #eef2f6 25%, #f8fafc 50%, #eef2f6 75%);
-      background-size: 200% 100%;
-      animation: shimmer 1.4s infinite;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .img-wrapper.loaded,
-    .img-wrapper.error {
-      animation: none;
       background: #eef2f6;
-    }
-
-    @keyframes shimmer {
-      0% { background-position: 200% 0; }
-      100% { background-position: -200% 0; }
-    }
-
-    .img-status {
-      position: absolute;
-      inset: 0;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      font-size: 0.82rem;
-      color: #6b7280;
-      padding: 10px;
-      text-align: center;
-      pointer-events: none;
-    }
-
-    .img-wrapper.loaded .img-status {
-      display: none;
-    }
-
-    .img-wrapper.error .img-status {
-      pointer-events: auto;
-      color: #b91c1c;
-    }
-
-    .retry-btn {
-      padding: 4px 10px;
-      border-radius: 6px;
-      border: 1px solid #fca5a5;
-      background: #fff;
-      color: #b91c1c;
-      font-size: 0.8rem;
       cursor: pointer;
     }
 
     .img-wrapper img {
-      position: relative;
-      z-index: 1;
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      opacity: 0;
-      transition: opacity 0.25s ease;
-    }
-
-    .img-wrapper.loaded img {
-      opacity: 1;
     }
 
     .img-placeholder {
@@ -399,14 +346,14 @@
       line-height: 1;
     }
 
+    /* 列印樣式 */
     @media print {
       body { background: #fff; padding: 0; }
       .filter-panel { display: none !important; }
       .item-card { break-inside: avoid; box-shadow: none; border: 1px solid #ccc; }
       .stat-card { box-shadow: none; border: 1px solid #ccc; }
     }
-
-    .bg-notice {
+    .bg-notice{
       font-size: 18px;
       font-weight: bold;
     }
@@ -419,8 +366,8 @@
         <h1>社區公設地板磁磚異常報告</h1>
         <div class="meta-row">
           <p>巡檢範圍：A棟、B棟梯廳及公共走道</p>
+          <p>巡檢日期：2026/12/27~30</p>
           <p>巡檢人員：杜雅妃 經理</p>
-          <p>最後巡檢日期：2026/12/30</p>
           <p>網頁更新日期：2026/12/30-18:00</p>
         </div>
       </div>
@@ -473,6 +420,10 @@
   </div>
 
   <script>
+    /**
+     * 資料設定區：
+     * 往後直接在此新增物件，A棟或B棟的樓層按鈕就會自動出現。
+     */
     const tileData = [
       // ================= A棟 =================
       {
@@ -641,8 +592,8 @@
     ];
 
     const listEl = document.getElementById("report-list");
-    let selectedBuilding = "all";
-    let selectedFloor = "all";
+    let selectedBuilding = "all"; // "all" | "A" | "B"
+    let selectedFloor = "all";    // "all" | 樓層字串
 
     function getFloorsByBuilding(building) {
       const floors = tileData
@@ -700,37 +651,6 @@
       document.getElementById("stat-marble").textContent = items.reduce((sum, i) => sum + i.marble, 0);
     }
 
-    function handleImgLoad(imgEl) {
-      const wrapper = imgEl.closest(".img-wrapper");
-      if (!wrapper) return;
-      wrapper.classList.remove("error");
-      wrapper.classList.add("loaded");
-    }
-
-    function handleImgError(imgEl, originalUrl) {
-      const wrapper = imgEl.closest(".img-wrapper");
-      if (!wrapper) return;
-      if (!imgEl.dataset.retried) {
-        imgEl.dataset.retried = "1";
-        const sep = originalUrl.includes("?") ? "&" : "?";
-        imgEl.src = `${originalUrl}${sep}retry=${Date.now()}`;
-        return;
-      }
-      wrapper.classList.remove("loaded");
-      wrapper.classList.add("error");
-    }
-
-    function retryImage(event, btnEl, originalUrl) {
-      event.stopPropagation();
-      const wrapper = btnEl.closest(".img-wrapper");
-      const imgEl = wrapper ? wrapper.querySelector("img") : null;
-      if (!wrapper || !imgEl) return;
-      wrapper.classList.remove("error");
-      imgEl.dataset.retried = "";
-      const sep = originalUrl.includes("?") ? "&" : "?";
-      imgEl.src = `${originalUrl}${sep}r=${Date.now()}`;
-    }
-
     function renderList() {
       const filtered = tileData.filter(item => {
         if (selectedBuilding === "all") return true;
@@ -753,22 +673,10 @@
 
         const imagesHtml = item.images.map(img => {
           if (img.url && img.url.trim() !== "") {
-            const safeCaption = `${item.building}棟 ${item.floor}（${img.name}） - ${item.desc}`;
             return `
               <div class="img-box">
-                <div class="img-wrapper" onclick="openLightbox('${img.url}', '${safeCaption}')">
-                  <div class="img-status">
-                    <span>載入圖片中...</span>
-                    <button type="button" class="retry-btn" style="display:none;" onclick="retryImage(event, this, '${img.url}')">重新載入</button>
-                  </div>
-                  <img
-                    src="${img.url}"
-                    alt="${img.name}"
-                    loading="lazy"
-                    decoding="async"
-                    onload="handleImgLoad(this)"
-                    onerror="handleImgError(this, '${img.url}')"
-                  />
+                <div class="img-wrapper" onclick="openLightbox('${img.url}', '${item.building}棟 ${item.floor}（${img.name}） - ${item.desc}')">
+                  <img src="${img.url}" alt="${img.name}" loading="lazy" />
                 </div>
                 <div class="img-caption">圖檔編號：${img.name}</div>
               </div>
@@ -776,7 +684,7 @@
           }
           return `
             <div class="img-box">
-              <div class="img-wrapper loaded" style="cursor: default;">
+              <div class="img-wrapper" style="cursor: default;">
                 <div class="img-placeholder">
                   尚無圖片<br>（請於程式填入 ${img.name} 網址）
                 </div>
@@ -798,23 +706,6 @@
         `;
 
         listEl.appendChild(card);
-      });
-
-      // 顯示重試按鈕文字切換
-      listEl.querySelectorAll(".img-wrapper").forEach(wrapper => {
-        const observer = new MutationObserver(() => {
-          const statusEl = wrapper.querySelector(".img-status");
-          const retryBtn = wrapper.querySelector(".retry-btn");
-          if (!statusEl || !retryBtn) return;
-          if (wrapper.classList.contains("error")) {
-            statusEl.firstChild.textContent = "圖片載入較慢或逾時";
-            retryBtn.style.display = "inline-block";
-          } else {
-            statusEl.firstChild.textContent = "載入圖片中...";
-            retryBtn.style.display = "none";
-          }
-        });
-        observer.observe(wrapper, { attributes: true, attributeFilter: ["class"] });
       });
     }
 
